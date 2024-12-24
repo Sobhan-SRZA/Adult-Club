@@ -1,0 +1,87 @@
+const
+  {
+    ActivityType,
+    PermissionFlagsBits,
+    PermissionsBitField
+  } = require("discord.js"),
+  error = require("../../functions/error"),
+  response = require("../../functions/response"),
+  sendError = require("../../functions/sendError"),
+  firstUpperCase = require("../../functions/firstUpperCase"),
+  selectArg = require("../../functions/selectArg");
+
+module.exports = {
+  data: {
+    name: "setactivity",
+    description: "تغییر موقت وضعیت ربات.",
+    default_member_permissions: new PermissionsBitField([PermissionFlagsBits.SendMessages]),
+    default_bot_permissions: new PermissionsBitField([PermissionFlagsBits.SendMessages]),
+    dm_permission: true,
+    nsfw: false
+  },
+  category: "owner",
+  cooldown: 5,
+  only_owner: true,
+  only_slash: false,
+  only_message: true,
+
+  /**
+   *
+   * @param {import("discord.js").Client} client
+   * @param {import("discord.js").Message} message
+   * @param {Array<string>} args
+   * @returns {void}
+   */
+  run: async (client, message, args) => {
+    try {
+      const
+        status = selectArg({ args, name: "status" }),
+        activityType = selectArg({ args, name: "type" }).toLowerCase(),
+        activityName = selectArg({ args, filter: ["status", "url", "type"], name: "name" }),
+        url = selectArg({ args, name: "url" }),
+        types = {
+          status: ["dnd", "online", "idle", "invisible"],
+          activity: Object.keys(ActivityType).filter(a => isNaN(a)).map(a => a.toLowerCase())
+        };
+
+      if (!types.status.includes(status))
+        return await sendError({
+          interaction: message,
+          log: `\`\`\`diff\n- وضعیت نامعتبر!\n+ ورودی صحیح: status:[نام وضعیت]\n+ نام وضعیت می‌تواند یکی از موارد زیر باشد: [${types.status.join(" | ")}]\`\`\``
+        });
+
+      if (!types.activity.includes(activityType))
+        return await sendError({
+          interaction: message,
+          log: `\`\`\`diff\n- فعالیت نامعتبر!\n+ ورودی صحیح: type:[نام فعالیت]\n+ نوع فعالیت می‌تواند یکی از موارد زیر باشد: [${types.activity.join(" | ")}]\`\`\``
+        });
+
+      const data = {
+        activities: [
+          {
+            name: activityName ? activityName : "درود بر جهان",
+            type: activityType ? ActivityType[firstUpperCase(activityType)] : 4,
+            state: ActivityType[firstUpperCase(activityType)] === 4 ? activityName : null,
+            url: url ? url : null
+          }
+        ],
+        status: status
+      };
+      client.user.setPresence(data);
+      return await response(message, {
+        content: `✅| وضعیت ربات به‌صورت موقت تغییر کرد.\n\`\`\`js\n${JSON.stringify(data).toString()}\`\`\``
+      });
+    } catch (e) {
+      error(e)
+    }
+  }
+}
+/**
+ * @copyright
+ * Coded by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * @copyright
+ * Work for Persian Caesar | https://dsc.gg/persian-caesar
+ * @copyright
+ * Please Mention Us "Persian Caesar", When Have Problem With Using This Code!
+ * @copyright
+ */

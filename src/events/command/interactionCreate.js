@@ -1,0 +1,71 @@
+const
+  {
+    ApplicationCommandOptionType
+  } = require("discord.js"),
+  error = require("../../functions/error"),
+  config = require("../../../config"),
+  sendError = require("../../functions/sendError"),
+  database = require("../../functions/database"),
+  checkCmdPerms = require("../../functions/checkCmdPerms"),
+  checkCmdCooldown = require("../../functions/checkCmdCooldown");
+
+/**
+ * 
+ * @param {import("discord.js").Client} client 
+ * @param {import("discord.js").CommandInteraction} interaction 
+ * @returns {void}
+ */
+module.exports = async (client, interaction) => {
+  try {
+    const
+      db = new database(client.db);
+
+    // Load Slash Commands
+    if (interaction.isCommand()) {
+      const command = client.commands.get(interaction.commandName);
+
+      // Command Handler
+      if (command && command.only_slash) {
+
+        // Filter Owners Commands
+        if (command.only_owner)
+          if (!config.discord.support.owners.includes(interaction.user.id))
+            return await sendError({
+              interaction,
+              log: "```diff\n- حوصله‌ات سر رفته؟ این دستور برای تو نیست! دست نزن!```"
+            });
+
+
+        // Check command perms
+        if (interaction.guild)
+          if (await checkCmdPerms(interaction, command))
+            return;
+
+        // Command cooldown
+        if (await checkCmdCooldown(interaction, command))
+          return;
+        
+        // Command Handler 
+        if (command.data.options && (command.data.options?.find(a => a.name === "ephemeral") || command.data.options?.filter(a => a.type === 1)?.find(a => a.options?.find(b => b.name === "ephemeral"))))
+          await interaction.deferReply({
+            ephemeral: interaction.options.getString("ephemeral") === "true" ? true : false,
+            fetchReply: true
+          });
+
+        await db.add("totalCommandsUsed", 1);
+        return await command.run(client, interaction);
+      }
+    }
+  } catch (e) {
+    error(e);
+  }
+}
+/**
+ * @copyright
+ * Coded by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * @copyright
+ * Work for Persian Caesar | https://dsc.gg/persian-caesar
+ * @copyright
+ * Please Mention Us "Persian Caesar", When Have Problem With Using This Code!
+ * @copyright
+ */

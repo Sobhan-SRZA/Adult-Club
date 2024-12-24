@@ -1,0 +1,18 @@
+{
+  "name": "adultclub",
+  "version": "0.0.0",
+  "description": "ربات اختصاصی سرور Adult Club برای مدیریت احراز هویت و ویژگی های دیگر.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node ."
+  },
+  "author": "Persian Caesar, Sobhan.SRZA (mr.sinre)",
+  "license": "BSD-3-Clause",
+  "dependencies": {
+    "cli-color": "^2.0.4",
+    "discord.js": "^14.16.2",
+    "dotenv": "^16.4.5",
+    "quick.db": "^9.1.7",
+    "write-file-atomic": "^5.0.1"
+  }
+}
