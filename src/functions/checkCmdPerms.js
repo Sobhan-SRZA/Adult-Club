@@ -1,0 +1,68 @@
+const
+  {
+    PermissionsBitField
+  } = require("discord.js"),
+  error = require("./error"),
+  sendError = require("./sendError");
+
+/**
+ *
+ * @param {import("discord.js").CommandInteraction} interaction
+ * @param {import("../commands/Misc/help")} command
+ * @param {string} prefix
+ * @param {Array<string>} args
+ * @returns {import("discord.js").InteractionResponse}
+ */
+module.exports = async function (interaction, command, prefix = null, args = null) {
+  try {
+    const
+      mentionCommand = prefix ?
+        `\`${prefix + command.data.name}${await command.data?.options?.some(a => a.type === 1 && a.name === args[0]) ?
+          ` ${await command.data?.options?.find(a => a.name === args[0]).name}` : ""}\`` : `</${command.data.name}${await interaction.options.data.some(a => a.type === 1) ?
+            ` ${await interaction.options.data.find(a => a.type === 1).name}` : ""}:${command.data.id}>`;
+
+    if (!interaction.channel.permissionsFor(interaction.client.user).has(command.data.default_bot_permissions || [])) {
+      await sendError({
+        interaction,
+        data: {
+          content: `-# **من (ربات) دسترسی‌های لازم برای اجرای دستور ${mentionCommand} را ندارم!\nدسترسی‌های لازم: [${new PermissionsBitField(command.data.default_bot_permissions)
+            .toArray()
+            .map(a => `"${a}"`)
+            .join(", ")
+            }]**`
+        }
+      });
+
+      return true;
+    };
+
+    if (!interaction.member.permissions.has(command.data.default_member_permissions || [])) {
+      await sendError({
+        interaction,
+        data: {
+          content:
+            `-# **شما دسترسی‌های لازم برای استفاده از دستور ${mentionCommand} را ندارید!\nدسترسی‌های لازم: [${new PermissionsBitField(command.data.default_member_permissions)
+              .toArray()
+              .map(a => `"${a}"`)
+              .join(", ")
+            }]**`
+        }
+      });
+
+      return true;
+    };
+
+    return false;
+  } catch (e) {
+    error(e);
+  }
+}
+/**
+ * @copyright
+ * Coded by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * @copyright
+ * Work for Persian Caesar | https://dsc.gg/persian-caesar
+ * @copyright
+ * Please Mention Us "Persian Caesar", When Have Problem With Using This Code!
+ * @copyright
+ */
